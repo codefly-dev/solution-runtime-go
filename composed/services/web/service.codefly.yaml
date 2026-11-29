@@ -3,7 +3,7 @@ version: 0.0.0
 agent:
     kind: codefly:service
     name: nextjs
-    version: 0.0.171
+    version: 0.0.172
     publisher: codefly.dev
 endpoints:
     - name: http

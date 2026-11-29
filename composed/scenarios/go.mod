@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/codefly-dev/authority/libraries/authority-client/go v0.2.1-0.20261125203304-953f93bcb574
 	github.com/codefly-dev/authority/libraries/scenario/go v0.0.0-20261125203304-953f93bcb574
-	github.com/codefly-dev/core v0.19.38-0.20261125201822-50c2b2ab29a4
+	github.com/codefly-dev/core v0.19.40
 	github.com/google/uuid v1.6.0
 	google.golang.org/grpc v1.85.0
 )
@@ -29,7 +29,7 @@ require (
 	github.com/codefly-dev/authority/libraries/hop/go v0.2.1-0.20261125203304-953f93bcb574 // indirect
 	github.com/codefly-dev/authority/libraries/resources/go v0.0.0-20261125203304-953f93bcb574 // indirect
 	github.com/codefly-dev/authority/libraries/solutionhost/go v0.0.0-20261125203304-953f93bcb574 // indirect
-	github.com/codefly-dev/sdk-go v0.4.5-0.20261125203301-8313d03a6f41 // indirect
+	github.com/codefly-dev/sdk-go v0.4.5-0.20261129203255-a159653e8d16 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -83,6 +83,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
+	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect

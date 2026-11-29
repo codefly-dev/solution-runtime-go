@@ -3,7 +3,7 @@ version: 0.0.0
 agent:
     kind: codefly:service
     name: solution-go
-    version: 0.0.2
+    version: 0.0.3
     publisher: codefly.dev
 spec:
     debug-symbols: false

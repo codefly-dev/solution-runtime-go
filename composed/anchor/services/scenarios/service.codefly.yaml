@@ -4,7 +4,7 @@ description: The anchor of the scaffold's composed scenarios (../../../scenarios
 agent:
     kind: codefly:service
     name: go
-    version: 0.0.76
+    version: 0.0.77
     publisher: codefly.dev
 service-dependencies:
     # The browser's origin: every scenario signs a fixture person in here and
