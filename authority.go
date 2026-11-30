@@ -40,7 +40,8 @@ const (
 	// EnforcementGroup and EnforcementKey are the composition's one switch for
 	// a permissive run, hop/ENFORCEMENT, which the authority's hop reads too:
 	// "warn" makes the route check advisory, anything else enforces it. A
-	// developer's composition says so; a cell never does.
+	// developer's composition says so; a cell never does, and validate()
+	// refuses the boot of a permissive runtime in a pod.
 	EnforcementGroup = "hop"
 	EnforcementKey   = "ENFORCEMENT"
 	// authorityCallTimeout bounds one call to the authority.

@@ -276,7 +276,7 @@ first".
 |---|---|---|
 | Own listen port | `codefly.For(ctx).Endpoint("http").NetworkInstance()` — the Codefly-assigned port, not a fixed default | `PORT` |
 | Authority interface | workspace configuration `authority/endpoint`, an `${endpoint:…}` reference the run resolves. Required | — (declared configuration) |
-| Route enforcement | workspace configuration `hop/ENFORCEMENT`; `warn` makes the route check advisory, as the hop's is | — (declared configuration) |
+| Route enforcement | workspace configuration `hop/ENFORCEMENT`; `warn` makes the route check advisory, as the hop's is. Refused at boot in a Kubernetes pod (`KUBERNETES_SERVICE_HOST` set): a deployed runtime always enforces | — (declared configuration) |
 | Each consumed module's hop and binding | the workspace configuration slots its `AuthorityRelay` names | — (declared configuration) |
 | Mesh assertion | `codefly.For(ctx).WorkspaceValueIfSet("internal-transport", "mesh-protected")` — read once at boot and handed to the SDK's rule for a module's address; exactly `true` asserts that every in-cluster hop is carried by a mutually authenticated mesh, unset or `false` keeps plaintext refused, any other value is a refusal | — (declared configuration) |
 | Projected workload credential | a **path**, re-read on every call to the authority; `/var/run/secrets/codefly/token`, the CLI projection | `CODEFLY__WORKLOAD_TOKEN_FILE` |

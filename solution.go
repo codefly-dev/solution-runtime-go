@@ -195,6 +195,10 @@ type config struct {
 	// routeAdvisory is hop/ENFORCEMENT=warn: the authority's route check is
 	// asked as advice and its refusal logged rather than answered.
 	routeAdvisory bool
+	// inPod is whether this process runs in a Kubernetes pod: the kubelet sets
+	// KUBERNETES_SERVICE_HOST in every container, and no configuration can
+	// unset the fact. validate() refuses routeAdvisory under it.
+	inPod bool
 	// dialled is every address this process talks to: the authority, and each
 	// relayed module's hop once the relays are opened.
 	//
@@ -344,6 +348,7 @@ func loadConfig(ctx context.Context, initErr error) config {
 		listenHost:         listenHost(self),
 		authorityEndpoint:  authorityEndpoint,
 		routeAdvisory:      strings.EqualFold(strings.TrimSpace(enforcement), "warn"),
+		inPod:              strings.TrimSpace(env(kubernetesServiceHostEnvironmentVariable, "")) != "",
 		assetsDir:          env("ASSETS_DIR", "../fe-remote/dist"),
 		dialled:            dialledAddresses(authorityEndpoint),
 		projectedTokenPath: strings.TrimSpace(env(ProjectedTokenFileEnvironmentVariable, DefaultProjectedTokenFile)),
@@ -398,6 +403,11 @@ func (t meshTransport) IsLocalRun() bool { return t.local }
 // machine's — the gap codefly-dev/core#687 named and core v0.7.1 closed.
 const ContractProfileEnvironmentVariable = "CODEFLY__CONTRACT_PROFILE"
 
+// kubernetesServiceHostEnvironmentVariable is the variable the kubelet sets in
+// every container of a pod. Its presence is the deployed fact validate() keys
+// the permissive-run refusal on.
+const kubernetesServiceHostEnvironmentVariable = "KUBERNETES_SERVICE_HOST"
+
 // ProjectedTokenFileEnvironmentVariable overrides where this workload's
 // projected credential is read from, for an operator with a projection the
 // resolver cannot see. DefaultProjectedTokenFile is the CLI's projection, which
@@ -428,6 +438,13 @@ func (c config) validate() error {
 	if c.consumerIdentityErr != nil {
 		return fmt.Errorf("the Codefly SDK could not identify the module this process belongs to: %w — %s names it, every Codefly-managed flow sets it, and the SDK resolves no endpoint for a process it has not pinned, so this one does not serve",
 			c.consumerIdentityErr, resources.ModulePrefix)
+	}
+	// A permissive run is a local diagnosis. In a pod it would serve routes
+	// the authority refused, so it is refused here on a fact no configuration
+	// sets (the kubelet's own variable), never on an environment's name.
+	if c.routeAdvisory && c.inPod {
+		return fmt.Errorf("workspace configuration %s/%s=warn makes the authority's route check advisory, and this process runs in a Kubernetes pod (%s is set): a deployed runtime enforces every route, so it does not serve — remove the key from this environment's configuration",
+			EnforcementGroup, EnforcementKey, kubernetesServiceHostEnvironmentVariable)
 	}
 	if p, err := strconv.Atoi(c.port); err != nil || p < 1 || p > 65535 {
 		return fmt.Errorf("unresolved listen port %q: set PORT or ensure the SDK resolves this service's http endpoint", c.port)
