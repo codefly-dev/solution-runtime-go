@@ -213,7 +213,7 @@ func answered(t *testing.T, what string, got answer, err error, d document) {
 // A Work Context replayed as issued is refused once the team's grant is gone.
 // Carol holds the user role through its team alone. Her session's Work
 // Context, sent to the backend, reads Dana's document: the token is good.
-// Dana revokes the role from the team. The same token, byte for byte, sent
+// Alice, the installer, revokes the role from the team. The same token, byte for byte, sent
 // again on the next call, is refused as a permission and answers nothing of
 // the document; the authority issues her session no other. Granted back, a
 // context issued then reads again: the refusal was the revocation.
@@ -231,10 +231,10 @@ func TestComposedAHeldWorkContextReplayedAfterTheRevocationIsRefused(t *testing.
 	seated := true
 	t.Cleanup(func() {
 		if !seated {
-			change(t, people.Admin, "GrantRole", team)
+			change(t, installer, "GrantRole", team)
 		}
 	})
-	change(t, people.Admin, "RevokeRole", team)
+	change(t, installer, "RevokeRole", team)
 	seated = false
 
 	replayed, err := presents(t, token, d)
@@ -254,7 +254,7 @@ func TestComposedAHeldWorkContextReplayedAfterTheRevocationIsRefused(t *testing.
 		t.Errorf("Carol's session is refused a Work Context for another reason than %q: %v", noRole, err)
 	}
 
-	change(t, people.Admin, "GrantRole", team)
+	change(t, installer, "GrantRole", team)
 	seated = true
 	fresh, err := carol.issued(t)
 	if err != nil {

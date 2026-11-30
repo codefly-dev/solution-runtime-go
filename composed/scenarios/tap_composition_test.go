@@ -194,8 +194,8 @@ func deliveredAddress(module, service, endpoint string) (string, error) {
 // backend: the runtime is issued a child of her Work Context through the
 // solution's binding and sends it to the hop, and the tap keeps that call.
 // Made again as it was made, straight at the hop, it reads the document: the
-// child is good and a replay is a call like any other. Dana revokes the role
-// from the team. The same call, the same child, byte for byte, is refused by
+// child is good and a replay is a call like any other. Alice, the installer, revokes the
+// role from the team. The same call, the same child, byte for byte, is refused by
 // the hop as a permission and answers nothing; no backend and no runtime
 // check stand between the test and the hop here. Granted back, Carol reads
 // through the backend again.
@@ -223,10 +223,10 @@ func TestComposedAChildIssuedBeforeTheRevocationIsRefusedAtTheHop(t *testing.T) 
 	seated := true
 	t.Cleanup(func() {
 		if !seated {
-			change(t, people.Admin, "GrantRole", team)
+			change(t, installer, "GrantRole", team)
 		}
 	})
-	change(t, people.Admin, "RevokeRole", team)
+	change(t, installer, "RevokeRole", team)
 	seated = false
 	answer, err = replay()
 	if status.Code(err) != codes.PermissionDenied {
@@ -237,7 +237,7 @@ func TestComposedAChildIssuedBeforeTheRevocationIsRefusedAtTheHop(t *testing.T) 
 	}
 	t.Logf("the child (%d bytes), replayed at the hop after the revocation: %v", len(child[0]), err)
 
-	change(t, people.Admin, "GrantRole", team)
+	change(t, installer, "GrantRole", team)
 	seated = true
 	reads(t, people.User, d)
 	_, err = replay()

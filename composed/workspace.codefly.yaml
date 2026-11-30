@@ -37,18 +37,18 @@ modules:
     - name: documents
       source: obin-ai/module-document-store
       module: modules/documents
-      version: "5d160962c42b823d9aced0ab0024db0207eaf9e0"
+      version: "b180cd4e786a9af6f7d67c0ac14436b77fa40f72"
     - name: model
       source: obin-ai/module-model-gateway
       module: modules/model
-      version: "94076ae5afc7ea3c5d9b26f2401b72ebcd24a574"
+      version: "60068d1bb77a1949b29dd674ef6e830164d89653"
     # Pinned by COMMIT: the authority publishes no module release, and the
     # commit must be one the DEFAULT BRANCH holds. A PR head reads the same
     # here and dies on squash-merge, when the commit it names is on no branch.
     - name: authority
       source: codefly-dev/authority
       module: modules/authority
-      version: "953f93bcb57473157ac3035c03a74ffbaf3003a0"
+      version: "5b22badfc724fc9ddec0f77f6d0defc2b3a06ed1"
 
 environments:
     - name: local

@@ -48,6 +48,11 @@ const (
 var (
 	composed *scenario.Composition
 	people   = scenario.Cast
+	// installer administers the organisation: installs the solution, lists
+	// its installations and changes who holds a role. The fixture keeps that
+	// apart from people.Admin, who holds the admin role on the page and
+	// administers nothing.
+	installer = "alice"
 	// stamp tells this run's documents from another's: a path binds once.
 	stamp = time.Now().UnixNano()
 )
@@ -60,7 +65,7 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	os.Exit(scenario.Main(m, &composed, scenario.Options{
-		Administrator: people.Admin,
+		Administrator: installer,
 		Anchor:        "../anchor/services/scenarios",
 		Scope:         "scaffold-scenarios",
 		// Every document here is text: the office converters are left out.
@@ -123,7 +128,8 @@ func count(out scenario.Outcome, path string) int {
 type grant struct{ installation, role, person, team string }
 
 // grants is who holds what on the solution's installation in id's
-// organisation, as the host lists it to that administrator.
+// organisation, as the host lists it to that administrator (the installer:
+// a role on the page lists no installation).
 func grants(t *testing.T, id string) []grant {
 	t.Helper()
 	return grantsOn(t, id, solution)
@@ -164,7 +170,7 @@ func change(t *testing.T, id, method string, g grant) {
 func userTeam(t *testing.T) grant {
 	t.Helper()
 	var team []grant
-	for _, g := range grants(t, people.Admin) {
+	for _, g := range grants(t, installer) {
 		if g.role != "user" {
 			continue
 		}
@@ -230,9 +236,9 @@ func refused(t *testing.T, id string, d document, reason string) {
 
 // ---------------------------------------------------------------- Scenarios
 
-// The scaffold's whole path, for a person seated through a team. Dana, the
-// administrator who installed the solution, writes a document through the
-// backend; Carol holds the user role through the role's team and in no other
+// The scaffold's whole path, for a person seated through a team. Dana, who
+// holds the admin role on the solution Alice installed, writes a document
+// through the backend; Carol holds the user role through the role's team and in no other
 // way, and reads that exact document: edge, backend, the authority's Check,
 // a child through the solution's binding, the hop, the store. The role is
 // what the child carries: Carol's write is refused, and Bob, in no team, is
@@ -261,8 +267,8 @@ func TestComposedTeamSeatedViewerReadsThroughTheHop(t *testing.T) {
 }
 
 // The team's grant removed, the same operation on the same session is refused
-// on the very next call, and nothing is issued again. Carol reads; Dana
-// revokes the user role from the team; Carol's session, opened before the
+// on the very next call, and nothing is issued again. Carol reads; Alice,
+// the installer, revokes the user role from the team; Carol's session, opened before the
 // revocation, makes the same request and is refused by name, at the relayed
 // route and at the solution's own. Dana still reads. Granted back to the
 // team, Carol reads again. Nothing waits: the retry is the next call.
@@ -278,10 +284,10 @@ func TestComposedRevokedTeamGrantRefusesTheNextCall(t *testing.T) {
 	seated := true
 	t.Cleanup(func() {
 		if !seated {
-			change(t, people.Admin, "GrantRole", team)
+			change(t, installer, "GrantRole", team)
 		}
 	})
-	change(t, people.Admin, "RevokeRole", team)
+	change(t, installer, "RevokeRole", team)
 	seated = false
 	refused(t, people.User, d, noRole)
 	if got := composed.As(t, people.User).Do(t, scenario.Call{Procedure: "GET /v1/" + solution + "/overview"}); got.Verdict != scenario.Denied {
@@ -289,23 +295,23 @@ func TestComposedRevokedTeamGrantRefusesTheNextCall(t *testing.T) {
 	}
 	reads(t, people.Admin, d)
 
-	change(t, people.Admin, "GrantRole", team)
+	change(t, installer, "GrantRole", team)
 	seated = true
 	reads(t, people.User, d)
 
 	// Held twice: in person, and through the team.
 	own := grant{installation: team.installation, role: "user", person: people.User}
-	change(t, people.Admin, "GrantRole", own)
+	change(t, installer, "GrantRole", own)
 	direct := true
 	t.Cleanup(func() {
 		if direct {
-			change(t, people.Admin, "RevokeRole", own)
+			change(t, installer, "RevokeRole", own)
 		}
 	})
-	change(t, people.Admin, "RevokeRole", team)
+	change(t, installer, "RevokeRole", team)
 	seated = false
 	reads(t, people.User, d)
-	change(t, people.Admin, "RevokeRole", own)
+	change(t, installer, "RevokeRole", own)
 	direct = false
 	refused(t, people.User, d, noRole)
 }

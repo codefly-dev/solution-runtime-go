@@ -179,12 +179,12 @@ func revoked(t *testing.T, s seat, routes []route) (shown map[string]bool, first
 	t.Cleanup(func() {
 		if !seated {
 			for _, g := range s.grants {
-				change(t, people.Admin, "GrantRole", g)
+				change(t, installer, "GrantRole", g)
 			}
 		}
 	})
 	for _, g := range s.grants {
-		change(t, people.Admin, "RevokeRole", g)
+		change(t, installer, "RevokeRole", g)
 	}
 	seated = false
 	for _, r := range routes {
@@ -196,7 +196,7 @@ func revoked(t *testing.T, s seat, routes []route) (shown map[string]bool, first
 		}
 	}
 	for _, g := range s.grants {
-		change(t, people.Admin, "GrantRole", g)
+		change(t, installer, "GrantRole", g)
 	}
 	seated = true
 	fresh := minted(t, own, routes)
@@ -215,10 +215,10 @@ func revoked(t *testing.T, s seat, routes []route) (shown map[string]bool, first
 // answers the grant as the host lists it.
 func pageGrant(t *testing.T, person, role string) grant {
 	t.Helper()
-	composed.Grant(t, people.Admin, store, role, person)
-	for _, g := range grantsOn(t, people.Admin, store) {
+	composed.Grant(t, installer, store, role, person)
+	for _, g := range grantsOn(t, installer, store) {
 		if g.role == role && g.person == person {
-			t.Cleanup(func() { change(t, people.Admin, "RevokeRole", g) })
+			t.Cleanup(func() { change(t, installer, "RevokeRole", g) })
 			return g
 		}
 	}
@@ -317,7 +317,7 @@ func TestComposedEveryDeclaredRouteRefusesARevokedRole(t *testing.T) {
 
 	carol := seat{person: people.User, grants: []grant{userTeam(t), pageGrant(t, people.User, "user")}}
 	dana := seat{person: people.Admin}
-	for _, g := range grants(t, people.Admin) {
+	for _, g := range grants(t, installer) {
 		if g.role == "admin" && g.team != "" {
 			dana.grants = append(dana.grants, g)
 		}

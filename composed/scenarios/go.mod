@@ -3,8 +3,8 @@ module github.com/codefly-dev/solution-runtime-go/composed/scenarios
 go 1.27.4
 
 require (
-	github.com/codefly-dev/authority/libraries/authority-client/go v0.2.1-0.20261125203304-953f93bcb574
-	github.com/codefly-dev/authority/libraries/scenario/go v0.0.0-20261125203304-953f93bcb574
+	github.com/codefly-dev/authority/libraries/authority-client/go v0.2.1-0.20261129221927-5b22badfc724
+	github.com/codefly-dev/authority/libraries/scenario/go v0.0.0-20261129221927-5b22badfc724
 	github.com/codefly-dev/core v0.19.40
 	github.com/google/uuid v1.6.0
 	google.golang.org/grpc v1.85.0
@@ -24,11 +24,11 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cheggaaa/pb/v3 v3.3.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
-	github.com/codefly-dev/authority/libraries/authority-core/go v0.1.2-0.20261125203304-953f93bcb574 // indirect
-	github.com/codefly-dev/authority/libraries/delivery/go v0.0.0-20261125203304-953f93bcb574 // indirect
-	github.com/codefly-dev/authority/libraries/hop/go v0.2.1-0.20261125203304-953f93bcb574 // indirect
-	github.com/codefly-dev/authority/libraries/resources/go v0.0.0-20261125203304-953f93bcb574 // indirect
-	github.com/codefly-dev/authority/libraries/solutionhost/go v0.0.0-20261125203304-953f93bcb574 // indirect
+	github.com/codefly-dev/authority/libraries/authority-core/go v0.1.2-0.20261129221927-5b22badfc724 // indirect
+	github.com/codefly-dev/authority/libraries/delivery/go v0.0.0-20261129221927-5b22badfc724 // indirect
+	github.com/codefly-dev/authority/libraries/hop/go v0.2.1-0.20261129221927-5b22badfc724 // indirect
+	github.com/codefly-dev/authority/libraries/resources/go v0.0.0-20261129221927-5b22badfc724 // indirect
+	github.com/codefly-dev/authority/libraries/solutionhost/go v0.0.0-20261129221927-5b22badfc724 // indirect
 	github.com/codefly-dev/sdk-go v0.4.5-0.20261129203255-a159653e8d16 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
