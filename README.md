@@ -711,6 +711,34 @@ result naming an address this runtime dialled (the authority, a module's hop)
 is replaced and logged. The endpoint carries no CORS: an MCP client is not a
 browser page.
 
+#### Offering an operation as an MCP tool
+
+A read the solution already declares and names (`Operation.Tool`) is put on the
+MCP server with one field, and no hand-written tool:
+
+```go
+solution.New(solution.Manifest{ID: "notes", Frontend: frontend}).
+    Operations(solution.Operation{
+        Path: "/v1/notes/sources", Tool: "list_sources", MCP: true,
+        Policy: solution.Requires("notes.source", "read"),
+        // Summary, Callers, Behavior, Response, Handler as for any operation
+    }).
+    ServeMCP("notes", "v1.0.0", solution.Requires("notes.page", "read"), nil).
+    Serve()
+```
+
+Only the operations that say `MCP: true` are tools there; every other route,
+and every Runnable operation a harness is offered, stays off the MCP server.
+The tool is named by `Tool`, described by the operation's `Summary` and
+`Behavior`, and takes the operation's `Query` parameters as string arguments
+and its `Request` body as the `body` argument. A call is the operation's own
+route, called in process as the viewer: the authority's `Check` names the
+operation's route (`GET /v1/notes/sources`), so the operation's policy holds
+the call as well as the MCP route's, and a refusal reads as the route's does.
+`register` may be nil when the offered operations are the whole surface. The
+boot refuses an offer with no `Tool`, on a path pattern, with no `ServeMCP`, or
+under a name `register` also added.
+
 What is **not** here any more is the saas host's half: the OAuth 2.0
 Protected Resource Metadata document, the `WWW-Authenticate` challenge, the
 `mcp/issuer-url` and `mcp/public-url` values, and the gateway-stamped identity
