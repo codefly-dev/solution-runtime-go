@@ -51,15 +51,15 @@ type mcpSurface struct {
 // validate rejects a declaration that cannot serve anything. Both mistakes are
 // the author's and are the same in every environment, so they are refused
 // before the environment is consulted, as a mis-declared surface is.
-func (m *mcpSurface) validate() error {
+func (m *mcpSurface) validate(offered bool) error {
 	if strings.TrimSpace(m.name) == "" {
 		return fmt.Errorf("ServeMCP was given no server name: it is what an MCP client displays for this server")
 	}
 	if strings.TrimSpace(m.version) == "" {
 		return fmt.Errorf("ServeMCP server %q was given no version: a client negotiates and caches against it", m.name)
 	}
-	if m.register == nil {
-		return fmt.Errorf("ServeMCP server %q was given no register function: the solution owns its tool surface, and a server with no tools answers tools/list with nothing", m.name)
+	if m.register == nil && !offered {
+		return fmt.Errorf("ServeMCP server %q was given no register function and no operation is offered on it (Operation.MCP): the solution owns its tool surface, and a server with no tools answers tools/list with nothing", m.name)
 	}
 	if err := m.policy.validate(); err != nil {
 		return fmt.Errorf("ServeMCP server %q %w", m.name, err)
@@ -75,8 +75,9 @@ func (m *mcpSurface) validate() error {
 // does to every operation's, and which the interface artifact publishes for
 // the route (POST /v1/<id>/mcp). register adds the tools,
 // prompts and resources the solution offers, on the official SDK's own
-// *mcp.Server — the solution's tool surface is its own, and this runtime adds
-// nothing to it.
+// *mcp.Server — the solution's tool surface is its own. The one thing this
+// runtime adds is each operation the solution offers there itself
+// (Operation.MCP); register may be nil when those are the whole surface.
 //
 // Every tool call runs as the viewer who made the request: ViewerFromContext
 // returns the same viewer-bound Gateway a Handler is given, so a tool reaches a
@@ -141,7 +142,7 @@ func (s *Server) validateMCPDeclaration() error {
 	if s.mcpRedeclared {
 		return fmt.Errorf("ServeMCP was called more than once: there is one MCP endpoint, so the last call would be the only surface served and the tools registered by the others would simply not exist. Register every tool in one ServeMCP")
 	}
-	if err := s.mcp.validate(); err != nil {
+	if err := s.mcp.validate(len(s.mcpOffered()) > 0); err != nil {
 		return err
 	}
 	for _, op := range s.operations {
@@ -162,7 +163,15 @@ func (s *Server) mountMCP(mux *http.ServeMux) error {
 		return fmt.Errorf("solution %q: %w", s.manifest.ID, err)
 	}
 	srv := mcp.NewServer(&mcp.Implementation{Name: s.mcp.name, Version: s.mcp.version}, nil)
-	s.mcp.register(srv)
+	if s.mcp.register != nil {
+		s.mcp.register(srv)
+	}
+	// The operations offered as tools, beside whatever the solution registered
+	// by hand, and before the middleware: the listing that finds a name
+	// declared twice is this runtime's own and carries no Work Context.
+	if err := s.registerOperationTools(srv); err != nil {
+		return fmt.Errorf("solution %q: %w", s.manifest.ID, err)
+	}
 	// Receiving middleware rather than the HTTP context, because this is the
 	// seam the SDK documents for carrying per-request state into a handler: it
 	// sees the request's own headers (RequestExtra.Header) and the context it

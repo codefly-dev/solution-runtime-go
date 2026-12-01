@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — an operation is offered as an MCP tool by saying so
+
+- **`Operation.MCP`** puts a named read (`Operation.Tool`) on the solution's
+  own MCP server as a tool, with no hand-written `mcp.AddTool`. Off by default:
+  only the operations that say so are tools there. The tool takes the
+  operation's query parameters and its request body (`body`) as arguments and
+  is answered by the operation's own route, called in process, so the
+  authority's `Check` holds the call to the operation's policy as well as the
+  MCP route's.
+- `ServeMCP`'s `register` may be nil when offered operations are the whole
+  surface.
+- The boot refuses an offer with no `Tool`, on a path pattern, with no
+  `ServeMCP`, or under a tool name `register` also added.
+
 ## Unreleased — the scaffolded solution runs on a real composition
 
 - `composed/` is a solution as `codefly add solution` scaffolds it, built on
@@ -38,6 +52,7 @@
   endpoint already bound — the resolved port, and a loopback host on a native
   run — and any other is refused at boot, so it is not a second way to choose
   an address. Port 0 is still refused.
+||||||| parent of 0d44f61 (feat(mcp): an operation is offered as an MCP tool by saying so)
 
 ## Unreleased — a pin is described with the same bytes from every binary
 

@@ -87,6 +87,12 @@ type Operation struct {
 	// changed to improve it: generated clients are named from it, so moving it
 	// would rename every caller's method to make one tool read better.
 	Tool string
+	// MCP offers the operation as a tool of the solution's own MCP server
+	// (ServeMCP), under Tool, which it therefore requires. Off by default: an
+	// MCP endpoint is a surface an agent client outside the cell's own harness
+	// reaches, so each operation is put on it by name. A call is held to this
+	// operation's Policy as well as the MCP route's (mcp_operations.go).
+	MCP bool
 	// Exactly one of Handler and RequestHandler answers the route.
 	Handler        Handler
 	RequestHandler RequestHandler
@@ -252,6 +258,9 @@ func (s *Server) operationTable() (map[string]map[string]RequestHandler, error) 
 		}
 		if table[op.Path] == nil {
 			table[op.Path] = map[string]RequestHandler{}
+		}
+		if op.MCP && s.mcp == nil {
+			return nil, fmt.Errorf("operation %s %s is offered on the MCP server and the solution serves none: declare it with ServeMCP, which names the server and what a call to its route must hold", op.verb(), op.Path)
 		}
 		if _, taken := table[op.Path][op.verb()]; taken {
 			return nil, fmt.Errorf("operation %s %s is declared twice: one request would have two handlers", op.verb(), op.Path)
@@ -531,7 +540,7 @@ func (o Operation) validate() error {
 	if err := o.Policy.validate(); err != nil {
 		return fmt.Errorf("operation %s %s %w", o.verb(), o.Path, err)
 	}
-	return nil
+	return o.validateMCPOffer()
 }
 
 // operationID renders GET "/sources" as "<prefix>_Get_Sources" from the
