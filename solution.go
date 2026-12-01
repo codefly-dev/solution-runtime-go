@@ -170,8 +170,9 @@ type Server struct {
 	declaredContract ModuleContract
 	contract         effectiveContract
 	// boundListener is a listener this process was handed instead of binding
-	// one itself. Nil in every deployment: the port comes from the SDK and
-	// listen() binds it.
+	// one itself (ServeOn). Nil in every deployment: the port comes from the
+	// SDK and listen() binds it. It never chooses the address: listen() serves
+	// it only when it is bound on the endpoint the SDK resolved.
 	//
 	// It exists because a test harness cannot hand over a free *port* without
 	// a race. Binding :0, reading the number and closing the socket leaves a
@@ -194,6 +195,10 @@ type config struct {
 	// routeAdvisory is hop/ENFORCEMENT=warn: the authority's route check is
 	// asked as advice and its refusal logged rather than answered.
 	routeAdvisory bool
+	// inPod is whether this process runs in a Kubernetes pod: the kubelet sets
+	// KUBERNETES_SERVICE_HOST in every container, and no configuration can
+	// unset the fact. validate() refuses routeAdvisory under it.
+	inPod bool
 	// dialled is every address this process talks to: the authority, and each
 	// relayed module's hop once the relays are opened.
 	//
@@ -343,6 +348,7 @@ func loadConfig(ctx context.Context, initErr error) config {
 		listenHost:         listenHost(self),
 		authorityEndpoint:  authorityEndpoint,
 		routeAdvisory:      strings.EqualFold(strings.TrimSpace(enforcement), "warn"),
+		inPod:              strings.TrimSpace(env(kubernetesServiceHostEnvironmentVariable, "")) != "",
 		assetsDir:          env("ASSETS_DIR", "../fe-remote/dist"),
 		dialled:            dialledAddresses(authorityEndpoint),
 		projectedTokenPath: strings.TrimSpace(env(ProjectedTokenFileEnvironmentVariable, DefaultProjectedTokenFile)),
@@ -397,6 +403,11 @@ func (t meshTransport) IsLocalRun() bool { return t.local }
 // machine's — the gap codefly-dev/core#687 named and core v0.7.1 closed.
 const ContractProfileEnvironmentVariable = "CODEFLY__CONTRACT_PROFILE"
 
+// kubernetesServiceHostEnvironmentVariable is the variable the kubelet sets in
+// every container of a pod. Its presence is the deployed fact validate() keys
+// the permissive-run refusal on.
+const kubernetesServiceHostEnvironmentVariable = "KUBERNETES_SERVICE_HOST"
+
 // ProjectedTokenFileEnvironmentVariable overrides where this workload's
 // projected credential is read from, for an operator with a projection the
 // resolver cannot see. DefaultProjectedTokenFile is the CLI's projection, which
@@ -427,6 +438,13 @@ func (c config) validate() error {
 	if c.consumerIdentityErr != nil {
 		return fmt.Errorf("the Codefly SDK could not identify the module this process belongs to: %w — %s names it, every Codefly-managed flow sets it, and the SDK resolves no endpoint for a process it has not pinned, so this one does not serve",
 			c.consumerIdentityErr, resources.ModulePrefix)
+	}
+	// A permissive run is a local diagnosis. In a pod it would serve routes
+	// the authority refused, so it is refused here on a fact no configuration
+	// sets (the kubelet's own variable), never on an environment's name.
+	if c.routeAdvisory && c.inPod {
+		return fmt.Errorf("workspace configuration %s/%s=warn makes the authority's route check advisory, and this process runs in a Kubernetes pod (%s is set): a deployed runtime enforces every route, so it does not serve — remove the key from this environment's configuration",
+			EnforcementGroup, EnforcementKey, kubernetesServiceHostEnvironmentVariable)
 	}
 	if p, err := strconv.Atoi(c.port); err != nil || p < 1 || p > 65535 {
 		return fmt.Errorf("unresolved listen port %q: set PORT or ensure the SDK resolves this service's http endpoint", c.port)
@@ -503,6 +521,34 @@ func (s *Server) Serve() error {
 		return err
 	}
 	return s.serve(ctx, ln)
+}
+
+// ServeOn is Serve on a listener the caller already bound, for a harness that
+// needs a port nobody else can be given: binding port 0, reading the number and
+// closing the socket leaves a window in which the OS hands the same port to
+// another process, and a harness that holds the listener instead never
+// releases it. A harness that runs the solution as a child process passes the
+// descriptor (exec.Cmd.ExtraFiles, net.FileListener).
+//
+// The listener does not choose the address. It must be the resolved endpoint,
+// already bound: its port is the one the SDK (or PORT) resolved for this
+// service's http endpoint, and on a native local run its host is loopback.
+// Anything else — a listener bound on a port somebody typed — refuses the boot
+// exactly as an unresolved port does, so the harness names the port it bound in
+// the endpoint it provisions, the way the CLI does. ln is closed when ServeOn
+// returns, refusal included.
+func (s *Server) ServeOn(ln net.Listener) error {
+	if ln == nil {
+		return fmt.Errorf("solution %q: ServeOn was handed no listener; Serve binds the resolved endpoint itself", s.manifest.ID)
+	}
+	s.boundListener = ln
+	ctx := context.Background()
+	bound, err := s.start(ctx)
+	if err != nil {
+		_ = ln.Close()
+		return err
+	}
+	return s.serve(ctx, bound)
 }
 
 // start is the whole boot up to the listener: the declaration checks, the
@@ -643,6 +689,9 @@ func (c config) nativeListener() bool {
 // Work Context each request carries governs route by route.
 func (s *Server) listen() (net.Listener, error) {
 	if s.boundListener != nil {
+		if err := s.cfg.admitBound(s.boundListener.Addr()); err != nil {
+			return nil, err
+		}
 		return s.boundListener, nil
 	}
 	host := ""
@@ -654,6 +703,25 @@ func (s *Server) listen() (net.Listener, error) {
 		return nil, fmt.Errorf("listen on :%s: %w", s.cfg.port, err)
 	}
 	return ln, nil
+}
+
+// admitBound says whether a listener this process was handed is the endpoint
+// it resolved, already bound. The resolved port is the only port this process
+// serves on, whoever bound it; and a native local run serves on loopback alone,
+// which listen() gets by binding the resolved host and a handed listener has to
+// show.
+func (c config) admitBound(addr net.Addr) error {
+	tcp, ok := addr.(*net.TCPAddr)
+	if !ok {
+		return fmt.Errorf("the listener handed to ServeOn is bound on %s, which is not a TCP address", addr)
+	}
+	if strconv.Itoa(tcp.Port) != c.port {
+		return fmt.Errorf("the listener handed to ServeOn is bound on port %d, and this service's resolved http endpoint is port %s: a handed listener is the resolved endpoint already bound, never another address — provision the endpoint with the port the listener holds", tcp.Port, c.port)
+	}
+	if c.nativeListener() && !tcp.IP.IsLoopback() {
+		return fmt.Errorf("the listener handed to ServeOn is bound on %s, and a native run serves on the loopback host of its resolved http endpoint only", tcp)
+	}
+	return nil
 }
 
 // inboundHeaderTimeout bounds how long a connection may take to deliver a
