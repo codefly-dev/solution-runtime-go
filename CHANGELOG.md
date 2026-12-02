@@ -52,7 +52,6 @@
   endpoint already bound — the resolved port, and a loopback host on a native
   run — and any other is refused at boot, so it is not a second way to choose
   an address. Port 0 is still refused.
-||||||| parent of 0d44f61 (feat(mcp): an operation is offered as an MCP tool by saying so)
 
 ## Unreleased — a pin is described with the same bytes from every binary
 
