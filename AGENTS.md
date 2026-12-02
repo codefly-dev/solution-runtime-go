@@ -362,6 +362,11 @@ real condition being removed.
   naming the route. A tool's arguments are written by a model: no identity
   ever comes from them. How an agent client obtains a Work Context for a
   solution is the authority's to answer, not a second admission rule here.
+- **Where MCP is served is decided** (README, "Where MCP is served"): a
+  solution's endpoint offers typed read tools its owner selected per operation
+  (`Operation.MCP`), and Robin's inbound endpoint offers whole agents. Do not
+  add an MCP endpoint to a module, a tool that writes, or a gateway in front of
+  solution endpoints without a new decision.
 - Tests live beside the code in the same package. Every behaviour change brings
   one, and the counterpart it exercises is an `httptest` server, never a real
   host.
