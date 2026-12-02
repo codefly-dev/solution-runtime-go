@@ -747,6 +747,44 @@ solution through the authority — robin calling a solution's tools, for the
 person or as itself — is the authority's to answer; this transport serves
 whatever context the edge sends.
 
+#### Where MCP is served (decision, 2 December 2026)
+
+An agent client outside the cell reaches the platform over MCP in two places,
+and they are complementary:
+
+| Surface | What the client is offered | Who selects it | Who reasons |
+| --- | --- | --- | --- |
+| A solution's own endpoint, `/v1/<id>/mcp` (this runtime) | Typed, read-only tools: the operations that say `MCP: true` | The solution's owner, per operation | The client's agent |
+| Robin's inbound endpoint ([module-robin](https://github.com/obin-ai/module-robin/blob/main/docs/external-mcp.md)) | One `ask_<agent>` tool per offered agent | A tenant admin, per agent | Robin |
+
+The solution endpoint is the base: one call is one operation and one
+`Check`, the result is the operation's own typed answer, and no model runs on
+our side. Robin's endpoint is for a caller who wants Robin's reasoning, not a
+replacement for this one. Serving MCP from Robin alone was considered and not
+adopted: a caller that can only ask a question in prose gets no typed result,
+every call costs an inference, and prose from outside would drive an agent
+that holds more tools than the caller was offered.
+
+What this fixes for this repository:
+
+- A module serves no MCP endpoint. It publishes Runnables; a solution offers
+  the ones it consumes, by name, here.
+- A tool offered through `Operation.MCP` is a read. Do not hand-register a
+  tool that writes until an approval step exists for an MCP caller; there is
+  none today.
+- No gateway aggregates solution endpoints, and none is added until the
+  number of URLs a customer configures is the problem to solve. A gateway
+  would not remove the per-operation check either.
+- Delegated work a caller returns to later is A2A's, on Robin, not a tool
+  here.
+
+Neither surface is reachable by an external client yet: obtaining a Work
+Context from an external sign-in is
+[authority #52](https://github.com/codefly-dev/authority/issues/52), and it
+is the same open work for both. Also still open here: a tenant-level switch
+over what a solution offers (today the selection is in the solution's code),
+and a run of an offered tool against a real composition.
+
 ### Generated messages in a response
 
 A handler's value is encoded with `encoding/json`, which reads a generated
