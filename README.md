@@ -784,18 +784,22 @@ Who can reach this endpoint from outside depends on the host:
   the 401 challenge, the person signs in and approves, and the token it
   receives is good at that one solution. The host must state its public
   address and admit the client
-  ([MODULE.md](https://github.com/codefly-dev/module-saas-starter/blob/main/MODULE.md#the-host-as-an-oauth-21-authorization-server)).
-  It needs module-saas-starter#1382: before it, the call reached no route this
-  runtime serves.
+  ([host configuration](https://github.com/codefly-dev/module-platform-host/blob/main/MODULE.md#the-host-as-an-oauth-21-authorization-server)).
+  Use a host that includes the [solution proxy](https://github.com/codefly-dev/module-platform-host/pull/1382)
+  and [public resource discovery](https://github.com/codefly-dev/module-platform-host/pull/1383).
 - **Use the saas host for local external-client testing.** On the
   development authority, the endpoint requires a Work Context from its edge.
   The decision to keep external sign-in on the saas host is recorded in
   [handbook proposal #472](https://github.com/obin-ai/handbook/pull/472).
 
-Still open here: a tenant-level switch over what a solution offers (today the
-selection is in the solution's code), and a repeatable scenario for an offered
-tool on a real composition. It was run once by hand, on 3 December 2026, with a
-scaffolded solution on the saas host and the Go SDK's client.
+The host's [external MCP qualification](https://github.com/codefly-dev/module-platform-host/tree/main/qualification/external-mcp)
+starts a scaffolded solution, signs a client in through the host's login and
+consent pages, and calls the offered tool after refreshing its token. It also
+checks that a user without an installed role cannot call the tool and that the
+host API refuses the solution token. The same fixture supports interactive
+sign-in with Claude Code's published client metadata document.
+
+The solution's code selects the offered tools. A tenant-level switch remains open.
 
 ### Generated messages in a response
 
