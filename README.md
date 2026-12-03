@@ -739,13 +739,12 @@ the call as well as the MCP route's, and a refusal reads as the route's does.
 boot refuses an offer with no `Tool`, on a path pattern, with no `ServeMCP`, or
 under a name `register` also added.
 
-What is **not** here any more is the saas host's half: the OAuth 2.0
-Protected Resource Metadata document, the `WWW-Authenticate` challenge, the
+What is **not** here any more is the host's half: the OAuth 2.0 Protected
+Resource Metadata document, the `WWW-Authenticate` challenge, the
 `mcp/issuer-url` and `mcp/public-url` values, and the gateway-stamped identity
-the surface used to read. How an agent client obtains a Work Context for a
-solution through the authority — robin calling a solution's tools, for the
-person or as itself — is the authority's to answer; this transport serves
-whatever context the edge sends.
+the surface used to read. The host a solution is composed on signs an agent
+client in and sends each request on with the person's Work Context; this
+transport serves whatever context the edge sends.
 
 #### Where MCP is served (decision, 2 December 2026)
 
@@ -778,12 +777,24 @@ What this fixes for this repository:
 - Delegated work a caller returns to later is A2A's, on Robin, not a tool
   here.
 
-Neither surface is reachable by an external client yet: obtaining a Work
-Context from an external sign-in is
-[authority #52](https://github.com/codefly-dev/authority/issues/52), and it
-is the same open work for both. Also still open here: a tenant-level switch
-over what a solution offers (today the selection is in the solution's code),
-and a run of an offered tool against a real composition.
+Who can reach this endpoint from outside depends on the host:
+
+- **The saas host signs an MCP client in.** The client is given
+  `https://<host>/api/solutions/<id>/proxy/mcp` and nothing else: it follows
+  the 401 challenge, the person signs in and approves, and the token it
+  receives is good at that one solution. The host must state its public
+  address and admit the client
+  ([MODULE.md](https://github.com/codefly-dev/module-saas-starter/blob/main/MODULE.md#the-host-as-an-oauth-21-authorization-server)).
+  It needs module-saas-starter#1382: before it, the call reached no route this
+  runtime serves.
+- **The development authority does not yet**
+  ([authority #52](https://github.com/codefly-dev/authority/issues/52)).
+  Locally the endpoint is reached only with a context its edge stamped.
+
+Still open here: a tenant-level switch over what a solution offers (today the
+selection is in the solution's code), and a repeatable scenario for an offered
+tool on a real composition. It was run once by hand, on 3 December 2026, with a
+scaffolded solution on the saas host and the Go SDK's client.
 
 ### Generated messages in a response
 
