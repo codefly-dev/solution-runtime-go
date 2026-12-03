@@ -787,9 +787,10 @@ Who can reach this endpoint from outside depends on the host:
   ([MODULE.md](https://github.com/codefly-dev/module-saas-starter/blob/main/MODULE.md#the-host-as-an-oauth-21-authorization-server)).
   It needs module-saas-starter#1382: before it, the call reached no route this
   runtime serves.
-- **The development authority does not yet**
-  ([authority #52](https://github.com/codefly-dev/authority/issues/52)).
-  Locally the endpoint is reached only with a context its edge stamped.
+- **Use the saas host for local external-client testing.** On the
+  development authority, the endpoint requires a Work Context from its edge.
+  The decision to keep external sign-in on the saas host is recorded in
+  [handbook proposal #472](https://github.com/obin-ai/handbook/pull/472).
 
 Still open here: a tenant-level switch over what a solution offers (today the
 selection is in the solution's code), and a repeatable scenario for an offered
