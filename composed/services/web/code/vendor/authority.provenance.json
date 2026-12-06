@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/codefly-dev/authority",
+  "commit": "8961ec8bb350807bb853014b8033ab5c24ae2692",
+  "package_directory": "libraries/authority-client/typescript",
+  "package": "@codefly-dev/authority-client@0.1.0",
+  "artifact": "codefly-dev-authority-client-0.1.0-8961ec8b.tgz",
+  "sha256": "86202c880b237edb43011dbe6060f86fa0c5a7551f20a288487b43bef79b036c",
+  "recipe": {
+    "steps": [
+      "npm ci --no-audit --no-fund",
+      "npm run build"
+    ],
+    "pack": "libraries/authority-client/typescript"
+  }
+}

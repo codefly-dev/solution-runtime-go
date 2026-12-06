@@ -1,0 +1,26 @@
+transport	boot_test.go	net/http.Client.Get	Readiness probe against the server created for the boot test.
+transport	composed/scenarios/held_composition_test.go	google.golang.org/grpc.NewClient	Fixture uses the SDK-delivered authority endpoint or the per-run edge to exercise context lifetime.
+transport	composed/scenarios/held_composition_test.go	net/http.Client.Do	Fixture uses the SDK-delivered authority endpoint or the per-run edge to exercise context lifetime.
+transport	composed/scenarios/held_composition_test.go	net/http.NewRequest	Fixture uses the SDK-delivered authority endpoint or the per-run edge to exercise context lifetime.
+transport	composed/scenarios/tap_composition_test.go	google.golang.org/grpc.NewClient	Fixture forwards opaque RPC frames using the hop address supplied by this scenario.
+transport	dispatch_test.go	net/http.NewRequest	Creates in-process handler requests for the dispatch fixture.
+transport	enforced_test.go	net/http.NewRequest	Creates an in-process request for the enforcement fixture.
+transport	installation_test.go	net/http.NewRequest	Creates an in-process installation request for the fixture handler.
+transport	listen_port_test.go	net/http.Client.Get	Listener parser vectors and readiness probes against the test listener.
+transport	mcp_operations.go	net/http.NewRequestWithContext	Constructs the in-process request passed directly to the registered operation handler.
+transport	mcp_test.go	net/http.DefaultTransport.RoundTrip	Local MCP test transport drives the disposable HTTP server.
+transport	mcp_test.go	net/http.Post	Local MCP test transport drives the disposable HTTP server.
+transport	operations_test.go	net/http.DefaultClient.Do	Calls the operation on the test HTTP server.
+transport	operations_test.go	net/http.NewRequest	Calls the operation on the test HTTP server.
+transport	passthrough_authority.go	google.golang.org/grpc.NewClient	Module relay admits the delivered endpoint using the boot transport snapshot and dials with authority host.DialOptions.
+transport	passthrough_authority_test.go	net/http.DefaultClient.Do	HTTP test fixture exercises the local module relay.
+transport	passthrough_authority_test.go	net/http.NewRequest	HTTP test fixture exercises the local module relay.
+vector	contract_test.go	8080	Expected fixture port in the solution contract.
+vector	gateway_error_test.go	https://gateway.internal.svc.cluster.local:42152	Synthetic upstream address in an error sanitization assertion.
+vector	listen_port_test.go	127.0.0.1:8081	Listener parser vectors and readiness probes against the test listener.
+vector	listen_port_test.go	8080	Listener parser vectors and readiness probes against the test listener.
+vector	listen_port_test.go	[::1]:9000	Listener parser vectors and readiness probes against the test listener.
+vector	listen_port_test.go	http://127.0.0.1:41234	Listener parser vectors and readiness probes against the test listener.
+vector	listen_port_test.go	http://localhost:8080	Listener parser vectors and readiness probes against the test listener.
+vector	listen_port_test.go	localhost:8080	Listener parser vectors and readiness probes against the test listener.
+vector	solution_test.go	8080	Expected fixture port in the rendered solution configuration.

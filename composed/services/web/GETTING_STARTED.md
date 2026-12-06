@@ -8,7 +8,7 @@ npm ci
 npm run dev
 ```
 
-Your app will be running at http://localhost:3000.
+Open the address printed by the development server.
 
 `npm ci` installs exactly what `package-lock.json` records, which is what CI and
 the production container build install too. The framework version comes from
