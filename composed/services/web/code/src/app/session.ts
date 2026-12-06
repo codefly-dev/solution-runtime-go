@@ -2,28 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-/** One target the person holds a Work Context at, and the installation it is sealed to. */
-export type Installation = {
-  id: string;
-  target: string;
-  namespace?: string;
-  /** The module edge that issues a call through THIS installation's bindings,
-   * the person present: what the page reaches a module through. */
-  moduleApiBase?: string;
-};
+import { currentEdgeSession, edgeSignInLocation, endEdgeSession } from "@codefly-dev/authority-client/edge-session";
+import type { EdgeSession as Session } from "@codefly-dev/authority-client/edge-session";
 
-/** The edge's /auth/session: who is here, and what they hold where. */
-export type Session = {
-  moduleApiBase?: string;
-  personId: string;
-  organizationId: string;
-  personDisplayName?: string;
-  organizationDisplayName?: string;
-  roles: string[];
-  installations: Installation[];
-  /** Every target the authority refused an issue at, in its own words. */
-  refused: Record<string, string>;
-};
+export type { EdgeInstallation as Installation, EdgeSession as Session } from "@codefly-dev/authority-client/edge-session";
 
 export type SessionState =
   | { status: "loading" }
@@ -31,9 +13,7 @@ export type SessionState =
   | { status: "error"; reason: string };
 
 /** The sign-in page is the EDGE'S, never a route of this app. */
-export function signInLocation(pathname: string, search: string): string {
-  return "/auth/sign-in?return=" + encodeURIComponent(pathname + search);
-}
+export { edgeSignInLocation as signInLocation };
 
 /** Whether the person may use this solution: the edge's session names an installation of it. */
 export function installed(session: Pick<Session, "installations">): boolean {
@@ -60,31 +40,25 @@ export function refusal(session: Pick<Session, "refused">): string | undefined {
 export function useSession(): SessionState {
   const [state, setState] = useState<SessionState>({ status: "loading" });
   useEffect(() => {
-    let cancelled = false;
-    fetch("/auth/session", { credentials: "include" })
-      .then((response) => {
-        // Not signed in: the edge's own sign-in page, with a return to here.
-        if (response.status === 401 || response.status === 403) {
-          window.location.assign(signInLocation(window.location.pathname, window.location.search));
-          return null;
+    const abort = new AbortController();
+    currentEdgeSession(abort.signal)
+      .then((session) => {
+        if (abort.signal.aborted) return;
+        if (session === null) {
+          window.location.assign(edgeSignInLocation(window.location.pathname, window.location.search));
+        } else {
+          setState({ status: "signed-in", session });
         }
-        if (!response.ok) throw new Error("the edge answered " + response.status);
-        return response.json();
-      })
-      .then((session: Session | null) => {
-        if (!cancelled && session) setState({ status: "signed-in", session });
       })
       .catch((cause) => {
-        if (!cancelled) setState({ status: "error", reason: String(cause) });
+        if (!abort.signal.aborted) setState({ status: "error", reason: String(cause) });
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => abort.abort();
   }, []);
   return state;
 }
 
 export async function signOut(): Promise<void> {
-  await fetch("/auth/sign-out", { method: "POST", credentials: "include" });
+  await endEdgeSession();
   window.location.assign("/");
 }

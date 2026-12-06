@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
+	"github.com/codefly-dev/authority/libraries/authority-client/go/host"
 	"github.com/codefly-dev/sdk-go/workcontext"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -110,7 +111,7 @@ func dialModule(endpoint string, transport workcontext.TransportSource, what str
 	if admitted.Scheme == "https" {
 		creds = credentials.NewTLS(&tls.Config{MinVersion: tls.VersionTLS12})
 	}
-	return grpc.NewClient(admitted.Host, grpc.WithTransportCredentials(creds))
+	return grpc.NewClient(admitted.Host, host.DialOptions(creds)...)
 }
 
 // viewerGateway is the gateway for the person whose Work Context a request

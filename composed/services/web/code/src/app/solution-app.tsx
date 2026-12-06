@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { installed, refusal, signOut, useSession } from "./session";
 
 // The page renders in the browser only, as a host mounts it.
@@ -14,12 +15,9 @@ const apiBase = "/v1/codefly-base";
 // The page holds no token: the browser's cookie and the edge carry the viewer.
 const noToken = () => null;
 
-// Wrapped, never passed as `fetch` itself: called as a member of the
-// binding, the browser's fetch refuses a `this` that is not the window.
-const sameOrigin = (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init);
-
 export default function SolutionApp() {
   const signedIn = useSession();
+  const [signOutFailed, setSignOutFailed] = useState(false);
 
   if (signedIn.status === "loading") return null;
 
@@ -58,13 +56,13 @@ export default function SolutionApp() {
           {session.organizationDisplayName?.trim() || session.organizationId}
           {session.roles.length ? " · " + session.roles.join(", ") : ""}
         </span>
-        <button type="button" onClick={() => void signOut()}>Sign out</button>
+        <button type="button" onClick={() => void signOut().catch(() => setSignOutFailed(true))}>Sign out</button>
+        {signOutFailed && <span role="alert">Sign-out failed. Please try again.</span>}
       </header>
       <SolutionPage
         solutionId="codefly-base"
         apiBase={apiBase}
         getAccessToken={noToken}
-        authedFetch={sameOrigin}
         organizationId={session.organizationId}
       />
     </main>

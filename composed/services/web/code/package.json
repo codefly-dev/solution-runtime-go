@@ -2,6 +2,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@bufbuild/protobuf": "^2.16.0",
+    "@codefly-dev/authority-client": "file:vendor/codefly-dev-authority-client-0.1.0-8961ec8b.tgz",
     "@connectrpc/connect": "^2.1.1",
     "@connectrpc/connect-web": "^2.1.1",
     "@hookform/resolvers": "^5.9.1",

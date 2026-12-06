@@ -252,8 +252,8 @@ func env(key, fallback string) string {
 }
 
 // listenPort is the port of this service's own endpoint address. Codefly hands a
-// service its own endpoint as a bare "host:port" (a rendered cell writes
-// "localhost:8080"), and other endpoints as URLs; url.Parse reads the bare form
+// service its own endpoint as a bare "host:port", and other
+// endpoints as URLs; url.Parse reads the bare form
 // as scheme "localhost" with no port, which left every rendered solution
 // refusing to boot with an empty listen port. Both forms resolve here.
 func listenPort(self string) string {
