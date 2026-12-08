@@ -37,18 +37,18 @@ modules:
     - name: documents
       source: obin-ai/module-document-store
       module: modules/documents
-      version: "b180cd4e786a9af6f7d67c0ac14436b77fa40f72"
+      version: "940d630dac7be3933675f518f54ad4d447ed6ff7"
     - name: model
       source: obin-ai/module-model-gateway
       module: modules/model
-      version: "60068d1bb77a1949b29dd674ef6e830164d89653"
+      version: "b8224c58d64d9f9b1032d9f071a2b2e086e90824"
     # Pinned by COMMIT: the authority publishes no module release, and the
     # commit must be one the DEFAULT BRANCH holds. A PR head reads the same
     # here and dies on squash-merge, when the commit it names is on no branch.
     - name: authority
       source: codefly-dev/authority
       module: modules/authority
-      version: "5b22badfc724fc9ddec0f77f6d0defc2b3a06ed1"
+      version: "ef62868e7a5157b8b16db260cd84f5a4f8793c34"
 
 environments:
     - name: local
@@ -85,3 +85,10 @@ environments:
                 configuration: postgres
                 services: [model/store]
                 keys: [POSTGRES_PASSWORD, POSTGRES_READ_ONLY_PASSWORD, POSTGRES_READ_WRITE_PASSWORD]
+
+# The composed stores share one Postgres server, and every version of the
+# agent keeps its own record of that server. The authority's store pins
+# 0.0.160 and the documents and model stores 0.0.165, so the run holds them
+# to one version.
+agent-overrides:
+    codefly.dev/postgres: 0.0.165

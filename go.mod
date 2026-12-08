@@ -4,10 +4,10 @@ go 1.27.4
 
 require (
 	connectrpc.com/connect v1.21.1
-	github.com/codefly-dev/authority/libraries/authority-client/go v0.2.1-0.20261129221927-5b22badfc724
-	github.com/codefly-dev/authority/libraries/hop/go v0.2.1-0.20261129221927-5b22badfc724
-	github.com/codefly-dev/authority/libraries/solutionhost/go v0.0.0-20261129221927-5b22badfc724
-	github.com/codefly-dev/core v0.19.40
+	github.com/codefly-dev/authority/libraries/authority-client/go v0.4.0
+	github.com/codefly-dev/authority/libraries/hop/go v0.4.0
+	github.com/codefly-dev/authority/libraries/solutionhost/go v0.0.0-20261206014721-ef62868e7a51
+	github.com/codefly-dev/core v0.19.42
 	github.com/codefly-dev/sdk-go v0.4.5-0.20261129203255-a159653e8d16
 	github.com/codefly-dev/sdk-go/workcontext v0.1.1-0.20261129203255-a159653e8d16
 	github.com/modelcontextprotocol/go-sdk v1.8.0
