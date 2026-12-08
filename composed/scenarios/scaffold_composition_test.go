@@ -165,6 +165,24 @@ func change(t *testing.T, id, method string, g grant) {
 		"organization_id": organization(t, id), "installation_id": g.installation, "role": g.role, "person_id": g.person, "team_id": g.team})
 }
 
+func TestComposedInstallationRoleCannotBeGrantedToPeopleOrTeams(t *testing.T) {
+	team := userTeam(t)
+	for _, recipient := range []struct{ person, team string }{{person: people.User}, {team: team.team}} {
+		out := composed.As(t, installer).Do(t, scenario.Call{Procedure: installations + "GrantRole", Request: map[string]any{
+			"organization_id": organization(t, installer), "installation_id": team.installation, "role": "solution",
+			"person_id": recipient.person, "team_id": recipient.team,
+		}})
+		if out.Verdict != scenario.Denied || !strings.Contains(out.Reason, "roles a person holds") {
+			t.Errorf("installer grants solution to %+v: %s", recipient, said(out))
+		}
+	}
+	for _, g := range grants(t, installer) {
+		if g.role == "solution" {
+			t.Errorf("machine role persisted as a human grant: %+v", g)
+		}
+	}
+}
+
 // userTeam is the one grant of the user role on the solution in the
 // administrator's organisation, which must be a team's and nobody's own.
 func userTeam(t *testing.T) grant {
